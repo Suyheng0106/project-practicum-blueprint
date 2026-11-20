@@ -20,6 +20,7 @@ This is a solo Bachelor capstone monorepo. The student's planning documents in `
 - Use the domain terms from Phase 1.1 for names in code, the database and the UI.
 - Never commit secrets. Real values go in git-ignored `.env` files; keep `.env.example` up to date.
 - After finishing a task, update the matching tracker in `context/` and the Progress section of `README.md`.
+- **Teach While Building:** The student is learning backend and frontend engineering. Always explain concepts, architecture decisions, and code step-by-step while building, rather than generating everything in a black box. The student must thoroughly understand every component to defend it during their capstone thesis defense.
 
 ## Stack and commands
 
