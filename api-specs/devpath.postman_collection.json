@@ -137,7 +137,13 @@
                   "    var json = pm.response.json();",
                   "    pm.expect(json).to.have.property(\"token\");",
                   "    pm.expect(json.user).to.have.property(\"role\");",
-                  "    if (json.token) { pm.collectionVariables.set(\"candidateToken\", json.token); }",
+                  "    if (json.token) {",
+                  "        if (json.user && json.user.role === 'EMPLOYER') {",
+                  "            pm.collectionVariables.set('employerToken', json.token);",
+                  "        } else {",
+                  "            pm.collectionVariables.set('candidateToken', json.token);",
+                  "        }",
+                  "    }",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -730,6 +736,9 @@
                   "pm.test(\"Returns array of company jobs\", function () {",
                   "    var json = pm.response.json();",
                   "    pm.expect(Array.isArray(json)).to.be.true;",
+                  "    if (json.length > 0) {",
+                  "        pm.collectionVariables.set(\"sampleJobId\", json[0].id);",
+                  "    }",
                   "});"
                 ],
                 "type": "text/javascript"
