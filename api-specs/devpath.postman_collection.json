@@ -27,21 +27,6 @@
       "type": "string"
     },
     {
-      "key": "flutterJobId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "backendJobId",
-      "value": "",
-      "type": "string"
-    },
-    {
-      "key": "qaJobId",
-      "value": "",
-      "type": "string"
-    },
-    {
       "key": "sampleApplicationId",
       "value": "00000000-0000-0000-0000-000000000002",
       "type": "string"
@@ -434,19 +419,7 @@
                   "    pm.expect(json).to.have.property(\"jobs\");",
                   "    pm.expect(Array.isArray(json.jobs)).to.be.true;",
                   "    if (json.jobs.length > 0) {",
-                  "        json.jobs.forEach(function(job) {",
-                  "            if (job.title.indexOf(\"Flutter\") !== -1) {",
-                  "                pm.collectionVariables.set(\"flutterJobId\", job.id);",
-                  "                pm.collectionVariables.set(\"sampleJobId\", job.id);",
-                  "            } else if (job.title.indexOf(\"Backend\") !== -1) {",
-                  "                pm.collectionVariables.set(\"backendJobId\", job.id);",
-                  "            } else if (job.title.indexOf(\"QA\") !== -1) {",
-                  "                pm.collectionVariables.set(\"qaJobId\", job.id);",
-                  "            }",
-                  "        });",
-                  "        if (!pm.collectionVariables.get(\"sampleJobId\")) {",
-                  "            pm.collectionVariables.set(\"sampleJobId\", json.jobs[0].id);",
-                  "        }",
+                  "        pm.collectionVariables.set(\"sampleJobId\", json.jobs[0].id);",
                   "    }",
                   "});"
                 ],
@@ -512,8 +485,10 @@
                   "    pm.expect(json).to.have.property(\"matchScore\");",
                   "    pm.expect(json).to.have.property(\"matchingSkills\");",
                   "    pm.expect(json).to.have.property(\"missingSkills\");",
+                  "    pm.expect(json).to.have.property(\"recommendedGuides\");",
                   "    pm.expect(Array.isArray(json.matchingSkills)).to.be.true;",
                   "    pm.expect(Array.isArray(json.missingSkills)).to.be.true;",
+                  "    pm.expect(Array.isArray(json.recommendedGuides)).to.be.true;",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -764,18 +739,7 @@
                   "    var json = pm.response.json();",
                   "    pm.expect(Array.isArray(json)).to.be.true;",
                   "    if (json.length > 0) {",
-                  "        json.forEach(function(job) {",
-                  "            if (job.title.indexOf(\"Flutter\") !== -1) {",
-                  "                pm.collectionVariables.set(\"flutterJobId\", job.id);",
-                  "            } else if (job.title.indexOf(\"QA\") !== -1) {",
-                  "                pm.collectionVariables.set(\"qaJobId\", job.id);",
-                  "            } else if (job.title.indexOf(\"Backend\") !== -1) {",
-                  "                pm.collectionVariables.set(\"backendJobId\", job.id);",
-                  "            }",
-                  "        });",
-                  "        if (!pm.collectionVariables.get(\"sampleJobId\")) {",
-                  "            pm.collectionVariables.set(\"sampleJobId\", json[0].id);",
-                  "        }",
+                  "        pm.collectionVariables.set(\"sampleJobId\", json[0].id);",
                   "    }",
                   "});"
                 ],

@@ -19,7 +19,7 @@ Update this section whenever you work on a phase. Your advisor reads it to follo
 |---|---|
 | Now working on | Phase 6 — Frontend Client & Integration |
 | Blockers | None |
-| Last updated | 2026-11-20 |
+| Last updated | 2026-12-01 |
 
 | Phase | Planned due | Status | Submitted on |
 |---|---|---|---| 

@@ -315,16 +315,29 @@ candidateRouter.get('/guides', async (req, res, next) => {
       throw new AppError(404, 'NOT_FOUND', 'Candidate profile does not exist.');
     }
 
-    const { skillId, category } = req.query;
+    const { skillId, skillIds, category } = req.query;
 
     const whereClause: any = {};
     if (category && typeof category === 'string') {
       whereClause.category = category;
     }
-    if (skillId && typeof skillId === 'string') {
+
+    const filterSkillIds: string[] = [];
+    if (skillId && typeof skillId === 'string' && skillId.trim()) {
+      filterSkillIds.push(skillId.trim());
+    }
+    if (skillIds && typeof skillIds === 'string') {
+      skillIds
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean)
+        .forEach((id) => filterSkillIds.push(id));
+    }
+
+    if (filterSkillIds.length > 0) {
       whereClause.skills = {
         some: {
-          skillId: skillId,
+          skillId: { in: filterSkillIds },
         },
       };
     }

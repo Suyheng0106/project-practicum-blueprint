@@ -2,7 +2,7 @@
 
 **Objective:** Build the backend in four small, verifiable pieces so that you always have something working, and record how to rebuild the database from scratch.
 
-**Status:** Submitted · **Last updated:** 2026-11-20
+**Status:** Submitted · **Last updated:** 2026-12-01
 
 ## Done When
 
@@ -31,7 +31,7 @@ For each sub-deliverable, note the decisions you made and anything that differs 
 - **SD-1:** 
   - **Migration & ORM:** PostgreSQL 16 provisioned via `docker-compose.yml`, managed using Prisma ORM (v5.22.0). 
   - **Tables Created (14 models):** `users`, `candidate_profiles`, `candidate_projects`, `candidate_experiences`, `candidate_achievements`, `skills`, `candidate_skills`, `companies`, `job_listings`, `job_required_skills`, `job_applications`, `saved_jobs`, `preparation_guides`, and `preparation_guide_skills`.
-  - **Seed Data:** Populates standardized technical skills taxonomy (Frontend, Backend, Mobile, Database, DevOps, QA); demo candidate account (Sokha Pech) with academic background, skills, and projects; demo recruiter account (Dara) managing TechBridge Solutions; 3 active entry-level IT job listings; 6 comprehensive preparation guides linked to skills; and initial application/saved job records.
+  - **Seed Data:** Populates standardized technical skills taxonomy (18 skills across Frontend, Backend, Mobile, Database, DevOps, QA); demo candidate account (Sokha Pech) with academic background, skills, and projects; demo recruiter account (Dara) managing TechBridge Solutions; 3 active entry-level IT job listings; 14 comprehensive preparation guides covering all 18 seeded skills; and initial application/saved job records.
 - **SD-2:** 
   - **Password Hashing:** Implemented with `bcrypt` using 10 salt rounds.
   - **Token Management:** JSON Web Tokens (JWT) signed with `HS256` and configured with a 7-day expiration lifetime (`JWT_EXPIRES_IN=7d`).
@@ -41,7 +41,8 @@ For each sub-deliverable, note the decisions you made and anything that differs 
   - **Resources Implemented:** Full CRUD for standardized skills catalog, candidate profile, skills association, projects, curated entry-level jobs with query filtering (`category`, `employmentType`, `search`), job bookmarks, company management, and preparation guides.
   - **Validation:** Enforced non-empty strings, character length constraints, required skill selection (minimum 1 required), and UUID format validation.
 - **SD-4:** 
-  - **Automated Skill Gap Analysis (EP-12):** Compares candidate profile skills against job required skills, computing matching skills, missing skills, and overall match percentage (`matchScore`).
+  - **Automated Skill Gap Analysis (EP-12):** Compares candidate profile skills against job required skills, computing matching skills, missing skills, overall match percentage (`matchScore`), and `recommendedGuides` linked to the candidate's missing skills.
+  - **Multi-Skill Guide Filtering (EP-23):** Supports both `?skillId=` and comma-separated `?skillIds=id1,id2` so candidates clicking from Job Details (`SCR-04`) can view all preparation guides relevant to a job's Skill Gaps.
   - **Direct Job Applications (EP-16):** Validates candidate profile has skills, verifies job is active (`OPEN`), prevents duplicate applications via unique constraint (`409 CONFLICT`), calculates real-time match percentage, and persists application in status `SUBMITTED`.
   - **Recruiter Review & Status Transitions (EP-21, EP-22):** Returns ranked applicant list with detailed matching/missing skill badges, and enforces valid status lifecycle (`SUBMITTED` $\rightarrow$ `UNDER_REVIEW` $\rightarrow$ `ACCEPTED` / `REJECTED`) while verifying company ownership.
 

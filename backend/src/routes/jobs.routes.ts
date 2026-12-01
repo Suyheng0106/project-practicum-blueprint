@@ -200,6 +200,40 @@ jobsRouter.get('/:id/fit', authenticateToken, requireRole(Role.CANDIDATE), async
     const totalRequired = job.requiredSkills.length;
     const matchScore = totalRequired === 0 ? 100 : Math.round((matchingSkills.length / totalRequired) * 100);
 
+    // Fetch Preparation Guides linked to any of the candidate's missing skills
+    const missingSkillIds = missingSkills.map((ms) => ms.id);
+    const recommendedGuides =
+      missingSkillIds.length === 0
+        ? []
+        : (
+            await prisma.preparationGuide.findMany({
+              where: {
+                skills: {
+                  some: {
+                    skillId: { in: missingSkillIds },
+                  },
+                },
+              },
+              include: {
+                skills: {
+                  include: {
+                    skill: true,
+                  },
+                },
+              },
+              orderBy: { createdAt: 'desc' },
+            })
+          ).map((g) => ({
+            id: g.id,
+            title: g.title,
+            category: g.category,
+            summary: g.summary,
+            skills: g.skills.map((s) => ({
+              id: s.skill.id,
+              name: s.skill.name,
+            })),
+          }));
+
     res.status(200).json({
       jobId: job.id,
       jobTitle: job.title,
@@ -208,6 +242,7 @@ jobsRouter.get('/:id/fit', authenticateToken, requireRole(Role.CANDIDATE), async
       matchedCount: matchingSkills.length,
       matchingSkills,
       missingSkills,
+      recommendedGuides,
     });
   } catch (err) {
     next(err);

@@ -452,9 +452,21 @@ Success response, `200 OK`:
   ],
   "missingSkills": [
     { "id": "s004-uuid", "name": "Docker" }
+  ],
+  "recommendedGuides": [
+    {
+      "id": "g001-uuid",
+      "title": "Docker Essentials for Junior Backend Roles",
+      "category": "DevOps & Cloud",
+      "summary": "Step-by-step introduction to Docker containers, images, and docker-compose for junior developers.",
+      "skills": [
+        { "id": "s004-uuid", "name": "Docker" }
+      ]
+    }
   ]
 }
 ```
+*Note: `recommendedGuides` returns preparation guides tagged with any of the job's `missingSkills` (or `[]` when `missingSkills` is empty).*
 
 | Error | When it happens |
 |---|---|
@@ -765,7 +777,7 @@ Success response, `200 OK`:
 Headers:
 * `Authorization: Bearer <candidate_jwt>`
 
-Query parameters: `?skillId=s004-uuid&category=Portfolio%20Guides` (optional: filter guides by specific skill, category, or candidate skill gaps)
+Query parameters: `?skillId=s004-uuid&skillIds=s004-uuid,s005-uuid&category=Portfolio%20Guides` (optional: filter guides by a single `skillId`, comma-separated `skillIds` for multiple job Skill Gaps, or `category`)
 
 Request body: `none`
 
@@ -818,7 +830,7 @@ Each request tests response status codes and body structures using collection va
 | **EP-09** | `EP-09 Add Candidate Project` | Status 201; `id` exists; `title` matches payload |
 | **EP-10** | `EP-10 Browse Beginner Jobs` | Status 200; `jobs` is an Array; captures sample `sampleJobId` |
 | **EP-11** | `EP-11 Get Job Details` | Status 200; `title`, `company`, and `requiredSkills` exist |
-| **EP-12** | `EP-12 Run Skill Gap Analysis` | Status 200; `matchScore` exists; `matchingSkills` and `missingSkills` are Arrays |
+| **EP-12** | `EP-12 Run Skill Gap Analysis` | Status 200; `matchScore` exists; `matchingSkills`, `missingSkills`, and `recommendedGuides` are Arrays |
 | **EP-13** | `EP-13 List Saved Jobs` | Status 200; response is an Array |
 | **EP-14** | `EP-14 Save Job Listing` | Status 201; `status` equals `"SAVED"` |
 | **EP-15** | `EP-15 Unsave Job Listing` | Status 200; `status` equals `"REMOVED"` |

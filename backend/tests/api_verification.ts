@@ -371,14 +371,22 @@ async function runTests() {
     const res = await axios.get(`${BASE_URL}/jobs/${sampleJobId}/fit`, {
       headers: { Authorization: `Bearer ${candidateToken}` },
     });
+    if (!Array.isArray(res.data.recommendedGuides)) {
+      throw new Error('EP-12 response missing recommendedGuides array');
+    }
     positiveResults.push({
       id: 'EP-12',
       method: 'GET',
       route: `/api/v1/jobs/:id/fit`,
       priority: 'Must',
       status: 'PASS',
-      detail: `Calculated skill fit: ${res.data.matchScore}%`,
-      sampleResponse: JSON.stringify({ matchScore: res.data.matchScore, matchedCount: res.data.matchedCount, missingSkills: res.data.missingSkills.length }),
+      detail: `Calculated skill fit: ${res.data.matchScore}% (${res.data.recommendedGuides.length} recommended guides)`,
+      sampleResponse: JSON.stringify({
+        matchScore: res.data.matchScore,
+        matchedCount: res.data.matchedCount,
+        missingSkills: res.data.missingSkills.length,
+        recommendedGuides: res.data.recommendedGuides.map((g: any) => g.title),
+      }),
     });
   } catch (err: any) {
     positiveResults.push({ id: 'EP-12', method: 'GET', route: `/api/v1/jobs/:id/fit`, priority: 'Must', status: 'FAIL', detail: err.message, sampleResponse: '' });
@@ -720,14 +728,20 @@ async function runTests() {
     const res = await axios.get(`${BASE_URL}/candidate/guides`, {
       headers: { Authorization: `Bearer ${candidateToken}` },
     });
+    const filteredRes = await axios.get(`${BASE_URL}/candidate/guides?skillIds=${sampleSkillIds.slice(0, 2).join(',')}`, {
+      headers: { Authorization: `Bearer ${candidateToken}` },
+    });
+    if (!Array.isArray(filteredRes.data) || filteredRes.data.length === 0) {
+      throw new Error('EP-23 ?skillIds= filter returned empty or non-array response');
+    }
     positiveResults.push({
       id: 'EP-23',
       method: 'GET',
       route: '/api/v1/candidate/guides',
       priority: 'Should',
       status: 'PASS',
-      detail: `Retrieved ${res.data.length} preparation guides with associated skills`,
-      sampleResponse: JSON.stringify({ guidesCount: res.data.length, firstGuideSkills: res.data[0]?.skills }),
+      detail: `Retrieved ${res.data.length} guides (${filteredRes.data.length} matched via ?skillIds=)`,
+      sampleResponse: JSON.stringify({ guidesCount: res.data.length, filteredCount: filteredRes.data.length, firstGuideSkills: res.data[0]?.skills }),
     });
   } catch (err: any) {
     positiveResults.push({ id: 'EP-23', method: 'GET', route: '/api/v1/candidate/guides', priority: 'Should', status: 'FAIL', detail: err.message, sampleResponse: '' });

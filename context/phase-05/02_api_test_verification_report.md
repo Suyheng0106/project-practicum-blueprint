@@ -4,7 +4,7 @@
 
 **Golden Rule:** an endpoint must pass in your API test collection before you build a screen that uses it. A bug is much easier to find in the API alone than through the app.
 
-**Status:** Submitted · **Last updated:** 2026-11-20
+**Status:** Submitted · **Last updated:** 2026-12-01
 
 ## Done When
 
@@ -20,7 +20,7 @@
 | API testing tool | Automated TypeScript Test Suite (`backend/tests/api_verification.ts`) & Postman Collection (`api-specs/devpath.postman_collection.json`) |
 | How you ran the whole collection | `cd backend && npx ts-node tests/api_verification.ts` |
 | Commit tested | Working tree on `main` |
-| Date | 2026-11-20 |
+| Date | 2026-12-01 |
 | Total Tests Run | 41 total (23 positive endpoint tests + 18 negative error case tests) |
 | Pass Rate | 100% (41 / 41 PASS) |
 
@@ -39,7 +39,7 @@
 | **EP-09** | POST | `/api/v1/candidate/projects` | Must | **PASS** | `EP-09 Add Candidate Project` | `{"id":"...","title":"Portfolio Showcase Website","createdAt":"..."}` |
 | **EP-10** | GET | `/api/v1/jobs` | Must | **PASS** | `EP-10 Browse Beginner Jobs` | `{"total":4,"jobs":[{"title":"Junior Flutter Developer Intern","company":{"name":"TechBridge Solutions"}}]}` |
 | **EP-11** | GET | `/api/v1/jobs/:id` | Must | **PASS** | `EP-11 Get Job Details` | `{"title":"Junior Flutter Developer Intern","company":{"name":"TechBridge Solutions"},"requiredSkills":[...]}` |
-| **EP-12** | GET | `/api/v1/jobs/:id/fit` | Must | **PASS** | `EP-12 Run Skill Gap Analysis` | `{"matchScore":67,"totalRequired":3,"matchedCount":2,"matchingSkills":[...],"missingSkills":[...]}` |
+| **EP-12** | GET | `/api/v1/jobs/:id/fit` | Must | **PASS** | `EP-12 Run Skill Gap Analysis` | `{"matchScore":67,"totalRequired":3,"matchedCount":2,"matchingSkills":[...],"missingSkills":[...],"recommendedGuides":[...]}` |
 | **EP-13** | GET | `/api/v1/candidate/saved-jobs` | Must | **PASS** | `EP-13 List Saved Jobs` | `[{"savedAt":"...","job":{"title":"Junior Backend Developer","company":"TechBridge Solutions"}}]` |
 | **EP-14** | POST | `/api/v1/jobs/:id/save` | Must | **PASS** | `EP-14 Save Job Listing` | `{"jobListingId":"...","status":"SAVED","savedAt":"..."}` |
 | **EP-15** | DELETE | `/api/v1/jobs/:id/save` | Must | **PASS** | `EP-15 Unsave Job Listing` | `{"jobListingId":"...","status":"REMOVED"}` |

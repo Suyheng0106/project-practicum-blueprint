@@ -279,6 +279,62 @@ async function main() {
       content: '## Nailing Technical Interviews\nInterviewers care more about your problem-solving process than memorizing syntax.\n\n- Clarify constraints before writing code.\n- Talk through edge cases (empty inputs, nulls, high volume).\n- Test your code step-by-step with a sample trace.',
       skills: ['Node.js'],
     },
+    {
+      title: 'Building REST APIs with Express & Node.js',
+      category: 'Backend',
+      summary: 'Learn routing, middleware, error handling, and clean REST conventions using Express and Node.js.',
+      content: '## REST API Design with Express\nExpress provides a minimal layer over Node.js HTTP servers for building predictable APIs.\n\n### Core Concepts\n- **Routers**: Group endpoints cleanly by resource (`/jobs`, `/candidate`).\n- **Middleware**: Centralize JWT authentication and validation.\n- **Status Codes**: Return `201` on creation, `400` on validation errors, and `404` when records are missing.',
+      skills: ['Express', 'Node.js'],
+    },
+    {
+      title: 'PostgreSQL & Relational Schema Basics for Interns',
+      category: 'Database',
+      summary: 'Understand primary keys, foreign keys, joins, and indexing in PostgreSQL.',
+      content: '## Mastering PostgreSQL Fundamentals\nRelational databases enforce data integrity using schemas and foreign key relationships.\n\n### Key Takeaways\n- Use UUIDs or serial keys for unique row identity.\n- Model many-to-many relationships cleanly with junction tables.\n- Add unique composite constraints to prevent duplicate rows.',
+      skills: ['PostgreSQL'],
+    },
+    {
+      title: 'NoSQL Data Modeling with MongoDB',
+      category: 'Database',
+      summary: 'When to embed documents versus reference collections in MongoDB.',
+      content: '## Document Databases in Practice\nMongoDB stores flexible JSON-like documents, making rapid prototyping easy.\n\n### Best Practices\n- Embed closely coupled sub-documents accessed together.\n- Reference separate collections when entities grow unbounded.\n- Index frequently queried fields for fast reads.',
+      skills: ['MongoDB'],
+    },
+    {
+      title: 'Modern React, Next.js & Responsive HTML/CSS',
+      category: 'Frontend',
+      summary: 'Component composition, React hooks, Next.js App Router, and mobile-first CSS layouts.',
+      content: '## Building Modern Web UIs\nModern frontend teams combine semantic HTML/CSS with reusable React and Next.js components.\n\n### Essentials\n- Keep UI state predictable with `useState` and `useEffect`.\n- Use Next.js Server Components where data fetching does not require client state.\n- Build responsive grids using Flexbox and Tailwind CSS utilities.',
+      skills: ['React', 'Next.js', 'HTML/CSS'],
+    },
+    {
+      title: 'Python & FastAPI Quickstart for Junior Devs',
+      category: 'Backend',
+      summary: 'Build fast, type-validated REST APIs in Python using FastAPI and Pydantic models.',
+      content: '## Why Teams Love FastAPI\nFastAPI combines Python type hints with automatic OpenAPI documentation.\n\n### Getting Started\n- Define request and response schemas with Pydantic `BaseModel`.\n- Use async route handlers for high-concurrency I/O.\n- Test endpoints instantly via the built-in `/docs` Swagger UI.',
+      skills: ['Python', 'FastAPI'],
+    },
+    {
+      title: 'Automated API & Unit Testing with Jest',
+      category: 'QA & Testing',
+      summary: 'Write reliable unit and integration tests with Jest assertions, mocks, and edge-case checks.',
+      content: '## Confidence Through Automated Tests\nTesting catches regressions before code reaches production.\n\n### Testing Checklist\n- Test both happy paths (`200`/`201`) and negative validation cases (`400`/`401`/`403`).\n- Keep each test isolated and repeatable.\n- Assert response shapes, not just status codes.',
+      skills: ['Jest'],
+    },
+    {
+      title: 'Essential Linux Commands for Developers',
+      category: 'DevOps & Cloud',
+      summary: 'Navigate servers, inspect logs, manage processes, and check open ports from the terminal.',
+      content: '## Terminal Fluency on Linux\nBackend and DevOps interns work in Linux shells daily.\n\n### Must-Know Commands\n- `grep` / `rg` to search logs and code.\n- `lsof -i :8000` to inspect running ports.\n- `chmod`, `ps`, and `tail -f` for permissions and process debugging.',
+      skills: ['Linux'],
+    },
+    {
+      title: 'Cross-Platform & Native Mobile Foundations',
+      category: 'Mobile Development',
+      summary: 'Compare React Native, Kotlin (Android), and Swift (iOS) fundamentals for mobile internships.',
+      content: '## Choosing Your Mobile Stack\nUnderstanding both cross-platform and native ecosystems makes you a stronger mobile candidate.\n\n### Core Areas\n- **React Native**: JavaScript/TypeScript UI bridged to native views.\n- **Kotlin**: Modern type-safe language for Android Jetpack Compose.\n- **Swift**: Safe, fast native UI development with SwiftUI on iOS.',
+      skills: ['React Native', 'Swift', 'Kotlin'],
+    },
   ];
 
   for (const g of guidesData) {
