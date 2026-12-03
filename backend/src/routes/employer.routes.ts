@@ -6,6 +6,8 @@ import { Role, ApplicationStatus, EmploymentType } from '@prisma/client';
 
 export const employerRouter = Router();
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 employerRouter.use(authenticateToken);
 employerRouter.use(requireRole(Role.EMPLOYER));
 
@@ -104,7 +106,7 @@ employerRouter.post('/jobs', async (req, res, next) => {
     const {
       title,
       description,
-      category,
+      categoryId,
       employmentType,
       location,
       isRemote,
@@ -120,6 +122,10 @@ employerRouter.post('/jobs', async (req, res, next) => {
       throw new AppError(400, 'VALIDATION_ERROR', 'A comprehensive description (minimum 10 characters) is required.');
     }
 
+    if (!categoryId || typeof categoryId !== 'string' || !UUID_REGEX.test(categoryId.trim())) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'A valid categoryId is required.');
+    }
+
     if (!Array.isArray(requiredSkillIds) || requiredSkillIds.length === 0) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Please select at least one required skill.');
     }
@@ -130,6 +136,15 @@ employerRouter.post('/jobs', async (req, res, next) => {
 
     if (!company) {
       throw new AppError(404, 'NOT_FOUND', 'Recruiter company profile has not been created yet.');
+    }
+
+    // Verify category exists
+    const category = await prisma.category.findUnique({
+      where: { id: categoryId.trim() },
+    });
+
+    if (!category) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Selected categoryId does not exist.');
     }
 
     // Verify skills exist
@@ -149,9 +164,9 @@ employerRouter.post('/jobs', async (req, res, next) => {
     const job = await prisma.jobListing.create({
       data: {
         companyId: company.id,
+        categoryId: category.id,
         title: title.trim(),
         description: description.trim(),
-        category: category || 'Software Engineering',
         employmentType: validEmploymentType,
         location: location || 'Phnom Penh',
         isRemote: Boolean(isRemote),
@@ -163,6 +178,12 @@ employerRouter.post('/jobs', async (req, res, next) => {
         },
       },
       include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         requiredSkills: {
           include: { skill: true },
         },
@@ -174,6 +195,10 @@ employerRouter.post('/jobs', async (req, res, next) => {
       title: job.title,
       status: job.status,
       companyId: job.companyId,
+      category: {
+        id: job.category.id,
+        name: job.category.name,
+      },
       requiredSkills: job.requiredSkills.map((rs) => ({
         id: rs.skill.id,
         name: rs.skill.name,

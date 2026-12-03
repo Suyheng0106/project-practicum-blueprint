@@ -6,17 +6,27 @@ import { Role, ApplicationStatus, JobStatus } from '@prisma/client';
 
 export const jobsRouter = Router();
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 // EP-10: Browse Curated Beginner Jobs
 jobsRouter.get('/', async (req, res, next) => {
   try {
-    const { category, employmentType, search } = req.query;
+    const { categoryId, category, employmentType, search } = req.query;
 
     const where: any = {
       status: JobStatus.OPEN,
     };
 
-    if (category && typeof category === 'string') {
-      where.category = { equals: category, mode: 'insensitive' };
+    if (categoryId && typeof categoryId === 'string' && categoryId.trim()) {
+      const trimmedCategoryId = categoryId.trim();
+      if (!UUID_REGEX.test(trimmedCategoryId)) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'categoryId must be a valid UUID.');
+      }
+      where.categoryId = trimmedCategoryId;
+    } else if (category && typeof category === 'string' && category.trim()) {
+      where.category = {
+        name: { equals: category.trim(), mode: 'insensitive' },
+      };
     }
 
     if (employmentType && typeof employmentType === 'string') {
@@ -44,6 +54,12 @@ jobsRouter.get('/', async (req, res, next) => {
       where,
       orderBy: { createdAt: 'desc' },
       include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         company: {
           select: {
             id: true,
@@ -69,7 +85,10 @@ jobsRouter.get('/', async (req, res, next) => {
       jobs: jobs.map((j) => ({
         id: j.id,
         title: j.title,
-        category: j.category,
+        category: {
+          id: j.category.id,
+          name: j.category.name,
+        },
         employmentType: j.employmentType,
         location: j.location,
         isRemote: j.isRemote,
@@ -99,6 +118,12 @@ jobsRouter.get('/:id', async (req, res, next) => {
     const job = await prisma.jobListing.findUnique({
       where: { id },
       include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         company: {
           select: {
             id: true,
@@ -129,7 +154,10 @@ jobsRouter.get('/:id', async (req, res, next) => {
       id: job.id,
       title: job.title,
       description: job.description,
-      category: job.category,
+      category: {
+        id: job.category.id,
+        name: job.category.name,
+      },
       employmentType: job.employmentType,
       location: job.location,
       isRemote: job.isRemote,
@@ -215,6 +243,12 @@ jobsRouter.get('/:id/fit', authenticateToken, requireRole(Role.CANDIDATE), async
                 },
               },
               include: {
+                category: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
                 skills: {
                   include: {
                     skill: true,
@@ -226,7 +260,10 @@ jobsRouter.get('/:id/fit', authenticateToken, requireRole(Role.CANDIDATE), async
           ).map((g) => ({
             id: g.id,
             title: g.title,
-            category: g.category,
+            category: {
+              id: g.category.id,
+              name: g.category.name,
+            },
             summary: g.summary,
             skills: g.skills.map((s) => ({
               id: s.skill.id,

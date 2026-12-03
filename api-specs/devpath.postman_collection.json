@@ -2,7 +2,7 @@
   "info": {
     "name": "DevPath API Test Collection",
     "_postman_id": "c1f7a28e-89a5-48b2-bcf2-1a4e28659b92",
-    "description": "Comprehensive Postman test collection for DevPath Bachelor Capstone API. Covers endpoints EP-01 through EP-23.",
+    "description": "Comprehensive Postman test collection for DevPath Bachelor Capstone API. Covers endpoints EP-01 through EP-24.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -29,6 +29,26 @@
     {
       "key": "sampleApplicationId",
       "value": "00000000-0000-0000-0000-000000000002",
+      "type": "string"
+    },
+    {
+      "key": "sampleCategoryId",
+      "value": "00000000-0000-0000-0000-000000000003",
+      "type": "string"
+    },
+    {
+      "key": "guideCategoryId",
+      "value": "00000000-0000-0000-0000-000000000004",
+      "type": "string"
+    },
+    {
+      "key": "sampleSkillId1",
+      "value": "00000000-0000-0000-0000-000000000101",
+      "type": "string"
+    },
+    {
+      "key": "sampleSkillId2",
+      "value": "00000000-0000-0000-0000-000000000102",
       "type": "string"
     }
   ],
@@ -187,8 +207,43 @@
       ]
     },
     {
-      "name": "03 Skills Taxonomy",
+      "name": "03 Categories & Skills Taxonomy",
       "item": [
+        {
+          "name": "EP-24 List Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/categories",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "categories"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Returns array of categories\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(Array.isArray(json)).to.be.true;",
+                  "    if (json.length > 0) {",
+                  "        pm.expect(json[0]).to.have.property(\"id\");",
+                  "        pm.expect(json[0]).to.have.property(\"name\");",
+                  "        var mobileCat = json.find(function (c) { return c.name === 'Mobile Development'; }) || json[0];",
+                  "        var guideCat = json.find(function (c) { return c.name === 'Portfolio Guides'; }) || json[0];",
+                  "        pm.collectionVariables.set(\"sampleCategoryId\", mobileCat.id);",
+                  "        pm.collectionVariables.set(\"guideCategoryId\", guideCat.id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
         {
           "name": "EP-05 List Skills Taxonomy",
           "request": {
@@ -206,13 +261,18 @@
               "script": {
                 "exec": [
                   "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Returns array of skills\", function () {",
+                  "pm.test(\"Returns array of skills with normalized category\", function () {",
                   "    var json = pm.response.json();",
                   "    pm.expect(Array.isArray(json)).to.be.true;",
                   "    if (json.length > 0) {",
                   "        pm.expect(json[0]).to.have.property(\"id\");",
                   "        pm.expect(json[0]).to.have.property(\"name\");",
-                  "        pm.expect(json[0]).to.have.property(\"category\");",
+                  "        pm.expect(json[0].category).to.have.property(\"id\");",
+                  "        pm.expect(json[0].category).to.have.property(\"name\");",
+                  "        pm.collectionVariables.set(\"sampleSkillId1\", json[0].id);",
+                  "        if (json.length > 1) {",
+                  "            pm.collectionVariables.set(\"sampleSkillId2\", json[1].id);",
+                  "        }",
                   "    }",
                   "});"
                 ],
@@ -317,7 +377,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"skillIds\": [\n    \"00000000-0000-0000-0000-000000000101\",\n    \"00000000-0000-0000-0000-000000000102\"\n  ]\n}"
+              "raw": "{\n  \"skillIds\": [\n    \"{{sampleSkillId1}}\",\n    \"{{sampleSkillId2}}\"\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/candidate/skills",
@@ -393,13 +453,13 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/jobs?category=IT%20%2F%20Software&employmentType=INTERNSHIP",
+              "raw": "{{baseUrl}}/api/v1/jobs?categoryId={{sampleCategoryId}}&employmentType=INTERNSHIP",
               "host": ["{{baseUrl}}"],
               "path": ["api", "v1", "jobs"],
               "query": [
                 {
-                  "key": "category",
-                  "value": "Mobile Development"
+                  "key": "categoryId",
+                  "value": "{{sampleCategoryId}}"
                 },
                 {
                   "key": "employmentType",
@@ -764,7 +824,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Junior Flutter Developer Intern\",\n  \"description\": \"Great internship opportunity for IT candidates to build cross-platform mobile apps using Flutter and Dart.\",\n  \"category\": \"Mobile Development\",\n  \"employmentType\": \"INTERNSHIP\",\n  \"location\": \"Phnom Penh\",\n  \"isRemote\": false,\n  \"stipendAmountCents\": 25000,\n  \"requiredSkillIds\": [\n    \"00000000-0000-0000-0000-000000000101\",\n    \"00000000-0000-0000-0000-000000000102\"\n  ]\n}"
+              "raw": "{\n  \"title\": \"Junior Flutter Developer Intern\",\n  \"description\": \"Great internship opportunity for IT candidates to build cross-platform mobile apps using Flutter and Dart.\",\n  \"categoryId\": \"{{sampleCategoryId}}\",\n  \"employmentType\": \"INTERNSHIP\",\n  \"location\": \"Phnom Penh\",\n  \"isRemote\": false,\n  \"stipendAmountCents\": 25000,\n  \"requiredSkillIds\": [\n    \"{{sampleSkillId1}}\",\n    \"{{sampleSkillId2}}\"\n  ]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/v1/employer/jobs",
@@ -883,9 +943,16 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/v1/candidate/guides",
+              "raw": "{{baseUrl}}/api/v1/candidate/guides?categoryId={{guideCategoryId}}",
               "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "candidate", "guides"]
+              "path": ["api", "v1", "candidate", "guides"],
+              "query": [
+                {
+                  "key": "categoryId",
+                  "value": "{{guideCategoryId}}",
+                  "disabled": true
+                }
+              ]
             }
           },
           "event": [
@@ -894,12 +961,14 @@
               "script": {
                 "exec": [
                   "pm.test(\"Status code is 200\", function () { pm.response.to.have.status(200); });",
-                  "pm.test(\"Returns guides array\", function () {",
+                  "pm.test(\"Returns guides array with normalized category\", function () {",
                   "    var json = pm.response.json();",
                   "    pm.expect(Array.isArray(json)).to.be.true;",
                   "    if (json.length > 0) {",
                   "        pm.expect(json[0]).to.have.property(\"title\");",
                   "        pm.expect(json[0]).to.have.property(\"content\");",
+                  "        pm.expect(json[0].category).to.have.property(\"id\");",
+                  "        pm.expect(json[0].category).to.have.property(\"name\");",
                   "    }",
                   "});"
                 ],

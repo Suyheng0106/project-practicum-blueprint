@@ -2,7 +2,7 @@
 
 **Objective:** Design the data model your features need: every table, column, constraint and relationship, decided before any migration is written.
 
-**Status:** Submitted / Revised · **Last updated:** 2026-11-20
+**Status:** Submitted / Revised · **Last updated:** 2026-12-03
 
 ## Done When
 
@@ -29,6 +29,9 @@
 erDiagram
     users ||--o| candidate_profiles : "has"
     users ||--o{ companies : "manages"
+    categories ||--o{ skills : "classifies"
+    categories ||--o{ job_listings : "categorizes"
+    categories ||--o{ preparation_guides : "groups"
     candidate_profiles ||--o{ candidate_skills : "possesses"
     skills ||--o{ candidate_skills : "tagged_in"
     candidate_profiles ||--o{ candidate_projects : "showcases"
@@ -103,10 +106,17 @@ erDiagram
         timestamp updated_at
     }
 
+    categories {
+        uuid id PK
+        string name UK
+        timestamp created_at
+        timestamp updated_at
+    }
+
     skills {
         uuid id PK
         string name UK
-        string category
+        uuid category_id FK
         timestamp created_at
         timestamp updated_at
     }
@@ -135,9 +145,9 @@ erDiagram
     job_listings {
         uuid id PK
         uuid company_id FK
+        uuid category_id FK
         string title
         string description
-        string category
         string employment_type
         string location
         boolean is_remote
@@ -175,8 +185,8 @@ erDiagram
 
     preparation_guides {
         uuid id PK
+        uuid category_id FK
         string title
-        string category
         string summary
         string content
         timestamp created_at
@@ -280,6 +290,18 @@ Tracks certifications, hackathon awards, honors, and technical competition achie
 
 ---
 
+### Table: `categories`
+Master lookup table of standardized categories shared across technical skills, job listings, and preparation guides. Storing categories by ID ensures consistent filtering and prevents free-text typos.
+
+| Column | Data type | Constraints | Nullable | Description |
+|---|---|---|---|---|
+| `id` | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique category identifier |
+| `name` | varchar(100) | UNIQUE | No | Standard category display name (e.g. "Mobile Development", "Frontend", "Backend", "Database", "DevOps & Cloud", "QA & Testing", "Software Engineering", "Portfolio Guides", "Interview Tips") |
+| `created_at` | timestamp | DEFAULT now() | No | Category creation timestamp |
+| `updated_at` | timestamp | DEFAULT now() | No | Category last modified timestamp |
+
+---
+
 ### Table: `skills`
 Master catalog of standardized technical skills used for matching.
 
@@ -287,7 +309,7 @@ Master catalog of standardized technical skills used for matching.
 |---|---|---|---|---|
 | `id` | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique skill identifier |
 | `name` | varchar(100) | UNIQUE | No | Standard skill name (e.g. "Flutter", "TypeScript") |
-| `category` | varchar(50) | None | No | Technical skill classification (e.g. "Frontend", "Backend", "Mobile", "DevOps", "Database", "QA") |
+| `category_id` | uuid | FK → categories(id) ON DELETE RESTRICT | No | Standardized category classification for this skill |
 | `created_at` | timestamp | DEFAULT now() | No | Skill entry creation timestamp |
 | `updated_at` | timestamp | DEFAULT now() | No | Skill entry last modified timestamp |
 
@@ -333,9 +355,9 @@ Stores entry-level jobs and internships posted by employers (serving F-02 and F-
 |---|---|---|---|---|
 | `id` | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique job listing identifier |
 | `company_id` | uuid | FK → companies(id) ON DELETE CASCADE | No | Publishing company |
+| `category_id` | uuid | FK → categories(id) ON DELETE RESTRICT | No | Standardized tech role category |
 | `title` | varchar(150) | None | No | Job position title (e.g. "Junior Backend Developer") |
 | `description` | text | None | No | Full role overview, responsibilities, and perks |
-| `category` | varchar(100) | None | No | Tech role specialization (e.g. "Software Engineering", "Mobile Development", "Frontend", "Backend", "DevOps & Cloud", "QA & Testing", "Data & AI", "Network & IT Support") |
 | `employment_type` | varchar(50) | CHECK (employment_type IN ('INTERNSHIP', 'ENTRY_LEVEL', 'PART_TIME', 'FULL_TIME')) | No | Work arrangement |
 | `location` | varchar(150) | None | No | Work location |
 | `is_remote` | boolean | DEFAULT false | No | Indicates if remote work is permitted |
@@ -399,8 +421,8 @@ Stores curated study guides, project ideas, and interview preparation content fo
 | Column | Data type | Constraints | Nullable | Description |
 |---|---|---|---|---|
 | `id` | uuid | PRIMARY KEY, DEFAULT gen_random_uuid() | No | Unique guide identifier |
+| `category_id` | uuid | FK → categories(id) ON DELETE RESTRICT | No | Standardized guide category used for candidate filtering |
 | `title` | varchar(150) | None | No | Guide title (e.g. "How to Structure an IT Portfolio") |
-| `category` | varchar(100) | None | No | Guide section (e.g. "Portfolio Guides", "Interview Tips") |
 | `summary` | varchar(255) | None | No | Short preview summary displayed in guide lists |
 | `content` | text | None | No | Full markdown guide content |
 | `created_at` | timestamp | DEFAULT now() | No | Guide creation timestamp |

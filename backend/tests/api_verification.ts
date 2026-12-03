@@ -30,6 +30,9 @@ async function runTests() {
   let sampleJobId = '';
   let sampleSkillIds: string[] = [];
   let sampleApplicationId = '';
+  let mobileCategoryId = '';
+  let qaCategoryId = '';
+  let portfolioCategoryId = '';
 
   // 1. EP-01 Health Check
   try {
@@ -168,9 +171,34 @@ async function runTests() {
     negativeResults.push({ id: 'EP-04', errorCase: 'Missing Authorization header', expectedStatus: 401, actualStatus: status, status: status === 401 ? 'PASS' : 'FAIL' });
   }
 
+  // 5a. EP-24 List Categories
+  try {
+    const res = await axios.get(`${BASE_URL}/categories`);
+    if (!Array.isArray(res.data) || res.data.length === 0 || !res.data[0].id || !res.data[0].name) {
+      throw new Error('EP-24 did not return a valid categories array');
+    }
+    mobileCategoryId = res.data.find((c: any) => c.name === 'Mobile Development')?.id || res.data[0].id;
+    qaCategoryId = res.data.find((c: any) => c.name === 'QA & Testing')?.id || res.data[0].id;
+    portfolioCategoryId = res.data.find((c: any) => c.name === 'Portfolio Guides')?.id || res.data[0].id;
+    positiveResults.push({
+      id: 'EP-24',
+      method: 'GET',
+      route: '/api/v1/categories',
+      priority: 'Must',
+      status: 'PASS',
+      detail: `Retrieved ${res.data.length} standardized categories`,
+      sampleResponse: JSON.stringify(res.data.slice(0, 3)),
+    });
+  } catch (err: any) {
+    positiveResults.push({ id: 'EP-24', method: 'GET', route: '/api/v1/categories', priority: 'Must', status: 'FAIL', detail: err.message, sampleResponse: '' });
+  }
+
   // 5. EP-05 Skills Taxonomy
   try {
     const res = await axios.get(`${BASE_URL}/skills`);
+    if (!res.data[0]?.category?.id || !res.data[0]?.category?.name) {
+      throw new Error('EP-05 skill item missing category { id, name }');
+    }
     sampleSkillIds = res.data.slice(0, 2).map((s: any) => s.id);
     positiveResults.push({
       id: 'EP-05',
@@ -324,9 +352,16 @@ async function runTests() {
     negativeResults.push({ id: 'EP-09', errorCase: 'Missing project title', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
   }
 
-  // 10. EP-10 Browse Beginner Jobs
+  // 10. EP-10 Browse Beginner Jobs (including ?categoryId= filter)
   try {
     const res = await axios.get(`${BASE_URL}/jobs`);
+    const filteredJobsRes = await axios.get(`${BASE_URL}/jobs?categoryId=${mobileCategoryId}`);
+    if (!Array.isArray(filteredJobsRes.data.jobs) || filteredJobsRes.data.jobs.length === 0) {
+      throw new Error('EP-10 ?categoryId= filter returned no jobs');
+    }
+    if (!filteredJobsRes.data.jobs.every((j: any) => j.category?.id === mobileCategoryId)) {
+      throw new Error('EP-10 ?categoryId= filter returned a job with mismatched category');
+    }
     sampleJobId = res.data.jobs[0]?.id;
     positiveResults.push({
       id: 'EP-10',
@@ -334,11 +369,20 @@ async function runTests() {
       route: '/api/v1/jobs',
       priority: 'Must',
       status: 'PASS',
-      detail: `Retrieved ${res.data.total} active entry-level jobs`,
-      sampleResponse: JSON.stringify({ total: res.data.total, firstJob: res.data.jobs[0]?.title }),
+      detail: `Retrieved ${res.data.total} active entry-level jobs (${filteredJobsRes.data.total} via ?categoryId=)`,
+      sampleResponse: JSON.stringify({ total: res.data.total, firstJob: res.data.jobs[0]?.title, firstCategory: res.data.jobs[0]?.category }),
     });
   } catch (err: any) {
     positiveResults.push({ id: 'EP-10', method: 'GET', route: '/api/v1/jobs', priority: 'Must', status: 'FAIL', detail: err.message, sampleResponse: '' });
+  }
+
+  // Negative EP-10 (Invalid categoryId UUID)
+  try {
+    await axios.get(`${BASE_URL}/jobs?categoryId=not-a-valid-uuid`);
+    negativeResults.push({ id: 'EP-10', errorCase: 'Invalid categoryId UUID format', expectedStatus: 400, actualStatus: 200, status: 'FAIL' });
+  } catch (err: any) {
+    const status = err.response?.status;
+    negativeResults.push({ id: 'EP-10', errorCase: 'Invalid categoryId UUID format', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
   }
 
   // 11. EP-11 Job Details
@@ -497,7 +541,7 @@ async function runTests() {
       {
         title: `Test Application Role ${Date.now()}`,
         description: 'A dedicated test job listing created for direct application verification.',
-        category: 'Software Engineering',
+        categoryId: mobileCategoryId,
         employmentType: 'INTERNSHIP',
         location: 'Phnom Penh',
         isRemote: false,
@@ -617,7 +661,7 @@ async function runTests() {
       {
         title: 'Junior QA Engineer Intern',
         description: 'Great internship role focusing on manual and automated web/mobile testing with Jest.',
-        category: 'QA & Testing',
+        categoryId: qaCategoryId,
         employmentType: 'INTERNSHIP',
         location: 'Phnom Penh',
         isRemote: true,
@@ -626,14 +670,17 @@ async function runTests() {
       },
       { headers: { Authorization: `Bearer ${employerToken}` } }
     );
+    if (!res.data.category?.id || !res.data.category?.name) {
+      throw new Error('EP-20 response missing category { id, name }');
+    }
     positiveResults.push({
       id: 'EP-20',
       method: 'POST',
       route: '/api/v1/employer/jobs',
       priority: 'Must',
       status: 'PASS',
-      detail: 'Published new job with required skills',
-      sampleResponse: JSON.stringify({ id: res.data.id, title: res.data.title }),
+      detail: 'Published new job with categoryId and required skills',
+      sampleResponse: JSON.stringify({ id: res.data.id, title: res.data.title, category: res.data.category }),
     });
   } catch (err: any) {
     positiveResults.push({ id: 'EP-20', method: 'POST', route: '/api/v1/employer/jobs', priority: 'Must', status: 'FAIL', detail: err.message, sampleResponse: '' });
@@ -646,6 +693,7 @@ async function runTests() {
       {
         title: 'Junior QA Engineer',
         description: 'Test job description with enough characters.',
+        categoryId: qaCategoryId,
         requiredSkillIds: [],
       },
       { headers: { Authorization: `Bearer ${employerToken}` } }
@@ -654,6 +702,24 @@ async function runTests() {
   } catch (err: any) {
     const status = err.response?.status;
     negativeResults.push({ id: 'EP-20', errorCase: 'Empty required skills array', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
+  }
+
+  // Negative EP-20 (Missing or invalid categoryId)
+  try {
+    await axios.post(
+      `${BASE_URL}/employer/jobs`,
+      {
+        title: 'Junior QA Engineer',
+        description: 'Test job description with enough characters.',
+        categoryId: '00000000-0000-0000-0000-000000000999',
+        requiredSkillIds: sampleSkillIds,
+      },
+      { headers: { Authorization: `Bearer ${employerToken}` } }
+    );
+    negativeResults.push({ id: 'EP-20', errorCase: 'Non-existent categoryId on job publishing', expectedStatus: 400, actualStatus: 200, status: 'FAIL' });
+  } catch (err: any) {
+    const status = err.response?.status;
+    negativeResults.push({ id: 'EP-20', errorCase: 'Non-existent categoryId on job publishing', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
   }
 
   // 21. EP-21 Review Job Applicants
@@ -723,7 +789,7 @@ async function runTests() {
     negativeResults.push({ id: 'EP-22', errorCase: 'Invalid application status value', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
   }
 
-  // 23. EP-23 Preparation Guides
+  // 23. EP-23 Preparation Guides (supports ?skillIds= and ?categoryId= filters)
   try {
     const res = await axios.get(`${BASE_URL}/candidate/guides`, {
       headers: { Authorization: `Bearer ${candidateToken}` },
@@ -731,8 +797,17 @@ async function runTests() {
     const filteredRes = await axios.get(`${BASE_URL}/candidate/guides?skillIds=${sampleSkillIds.slice(0, 2).join(',')}`, {
       headers: { Authorization: `Bearer ${candidateToken}` },
     });
+    const categoryFilteredRes = await axios.get(`${BASE_URL}/candidate/guides?categoryId=${portfolioCategoryId}`, {
+      headers: { Authorization: `Bearer ${candidateToken}` },
+    });
     if (!Array.isArray(filteredRes.data) || filteredRes.data.length === 0) {
       throw new Error('EP-23 ?skillIds= filter returned empty or non-array response');
+    }
+    if (!Array.isArray(categoryFilteredRes.data) || categoryFilteredRes.data.length === 0) {
+      throw new Error('EP-23 ?categoryId= filter returned empty or non-array response');
+    }
+    if (!categoryFilteredRes.data.every((g: any) => g.category?.id === portfolioCategoryId)) {
+      throw new Error('EP-23 ?categoryId= filter returned a guide with mismatched category');
     }
     positiveResults.push({
       id: 'EP-23',
@@ -740,11 +815,27 @@ async function runTests() {
       route: '/api/v1/candidate/guides',
       priority: 'Should',
       status: 'PASS',
-      detail: `Retrieved ${res.data.length} guides (${filteredRes.data.length} matched via ?skillIds=)`,
-      sampleResponse: JSON.stringify({ guidesCount: res.data.length, filteredCount: filteredRes.data.length, firstGuideSkills: res.data[0]?.skills }),
+      detail: `Retrieved ${res.data.length} guides (${filteredRes.data.length} via ?skillIds=, ${categoryFilteredRes.data.length} via ?categoryId=)`,
+      sampleResponse: JSON.stringify({
+        guidesCount: res.data.length,
+        filteredBySkillsCount: filteredRes.data.length,
+        filteredByCategoryCount: categoryFilteredRes.data.length,
+        firstGuideCategory: res.data[0]?.category,
+      }),
     });
   } catch (err: any) {
     positiveResults.push({ id: 'EP-23', method: 'GET', route: '/api/v1/candidate/guides', priority: 'Should', status: 'FAIL', detail: err.message, sampleResponse: '' });
+  }
+
+  // Negative EP-23 (Invalid categoryId UUID)
+  try {
+    await axios.get(`${BASE_URL}/candidate/guides?categoryId=invalid-uuid`, {
+      headers: { Authorization: `Bearer ${candidateToken}` },
+    });
+    negativeResults.push({ id: 'EP-23', errorCase: 'Invalid categoryId UUID format on guides filter', expectedStatus: 400, actualStatus: 200, status: 'FAIL' });
+  } catch (err: any) {
+    const status = err.response?.status;
+    negativeResults.push({ id: 'EP-23', errorCase: 'Invalid categoryId UUID format on guides filter', expectedStatus: 400, actualStatus: status, status: status === 400 ? 'PASS' : 'FAIL' });
   }
 
   // Negative EP-23 (Employer accessing candidate guides)
@@ -775,7 +866,7 @@ async function runTests() {
   console.log(`Negative Tests: ${negativeResults.filter(r => r.status === 'PASS').length} / ${negativeResults.length} PASS`);
 
   if (allPositivePass && allNegativePass) {
-    console.log('\n>>> ALL 23 ENDPOINTS AND NEGATIVE TEST CASES PASSED SUCCESSFULLY! <<<');
+    console.log('\n>>> ALL 24 ENDPOINTS AND NEGATIVE TEST CASES PASSED SUCCESSFULLY! <<<');
     process.exit(0);
   } else {
     console.error('\n>>> SOME TESTS FAILED! <<<');

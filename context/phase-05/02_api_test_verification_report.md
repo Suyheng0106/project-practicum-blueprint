@@ -4,7 +4,7 @@
 
 **Golden Rule:** an endpoint must pass in your API test collection before you build a screen that uses it. A bug is much easier to find in the API alone than through the app.
 
-**Status:** Submitted · **Last updated:** 2026-12-01
+**Status:** Submitted · **Last updated:** 2026-12-03
 
 ## Done When
 
@@ -20,9 +20,9 @@
 | API testing tool | Automated TypeScript Test Suite (`backend/tests/api_verification.ts`) & Postman Collection (`api-specs/devpath.postman_collection.json`) |
 | How you ran the whole collection | `cd backend && npx ts-node tests/api_verification.ts` |
 | Commit tested | Working tree on `main` |
-| Date | 2026-12-01 |
-| Total Tests Run | 41 total (23 positive endpoint tests + 18 negative error case tests) |
-| Pass Rate | 100% (41 / 41 PASS) |
+| Date | 2026-12-03 |
+| Total Tests Run | 45 total (24 positive endpoint tests + 21 negative error case tests) |
+| Pass Rate | 100% (45 / 45 PASS) |
 
 ## 2. API Verification Matrix
 
@@ -32,7 +32,7 @@
 | **EP-02** | POST | `/api/v1/auth/register` | Must | **PASS** | `EP-02 Register Candidate` | `{"id":"...","email":"candidate...@it.edu.kh","role":"CANDIDATE"}` |
 | **EP-03** | POST | `/api/v1/auth/login` | Must | **PASS** | `EP-03 Login` | `{"token":"eyJhbGciOi...","user":{"email":"sokha.pech@it.edu.kh","role":"CANDIDATE"}}` |
 | **EP-04** | GET | `/api/v1/auth/me` | Must | **PASS** | `EP-04 Get Current User Profile` | `{"id":"...","email":"sokha.pech@it.edu.kh","role":"CANDIDATE"}` |
-| **EP-05** | GET | `/api/v1/skills` | Must | **PASS** | `EP-05 List Skills Taxonomy` | `[{"id":"...","name":"Docker","category":"DevOps"},{"id":"...","name":"Express","category":"Backend"}]` |
+| **EP-05** | GET | `/api/v1/skills` | Must | **PASS** | `EP-05 List Skills Taxonomy` | `[{"id":"...","name":"Docker","category":{"id":"...","name":"DevOps & Cloud"}}]` |
 | **EP-06** | GET | `/api/v1/candidate/profile` | Must | **PASS** | `EP-06 Get Candidate Profile` | `{"fullName":"Sokha Pech","university":"Royal University of Phnom Penh","skillsCount":3}` |
 | **EP-07** | PUT | `/api/v1/candidate/profile` | Must | **PASS** | `EP-07 Update Candidate Profile` | `{"fullName":"Sokha Pech","yearOfStudy":4,"updatedAt":"..."}` |
 | **EP-08** | PUT | `/api/v1/candidate/skills` | Must | **PASS** | `EP-08 Update Candidate Skills` | `{"candidateProfileId":"...","skills":[{"id":"...","name":"Flutter"},{"id":"...","name":"Git"}]}` |
@@ -47,10 +47,11 @@
 | **EP-17** | GET | `/api/v1/candidate/applications` | Must | **PASS** | `EP-17 List Candidate Applications` | `[{"job":{"title":"Junior Flutter Developer Intern"},"matchScore":67,"status":"SUBMITTED"}]` |
 | **EP-18** | POST | `/api/v1/employer/company` | Must | **PASS** | `EP-18 Create or Update Company Profile` | `{"name":"TechBridge Solutions Co., Ltd.","industry":"Software Development","updatedAt":"..."}` |
 | **EP-19** | GET | `/api/v1/employer/jobs` | Must | **PASS** | `EP-19 List Employer Job Postings` | `[{"title":"Junior Flutter Developer Intern","status":"OPEN","applicantCount":1}]` |
-| **EP-20** | POST | `/api/v1/employer/jobs` | Must | **PASS** | `EP-20 Publish Entry-Level Job Listing` | `{"id":"...","title":"Junior QA Engineer Intern","status":"OPEN","requiredSkills":[...]}` |
+| **EP-20** | POST | `/api/v1/employer/jobs` | Must | **PASS** | `EP-20 Publish Entry-Level Job Listing` | `{"id":"...","title":"Junior QA Engineer Intern","category":{"id":"...","name":"QA & Testing"},"status":"OPEN","requiredSkills":[...]}` |
 | **EP-21** | GET | `/api/v1/employer/jobs/:id/applications` | Must | **PASS** | `EP-21 Review Job Applicants` | `[{"matchScore":67,"status":"SUBMITTED","candidateProfile":{"fullName":"Sokha Pech","matchingSkills":["Flutter","Git"],"missingSkills":["Docker"]}}]` |
 | **EP-22** | PATCH | `/api/v1/employer/applications/:id/status` | Must | **PASS** | `EP-22 Update Applicant Status` | `{"id":"...","status":"UNDER_REVIEW","updatedAt":"..."}` |
-| **EP-23** | GET | `/api/v1/candidate/guides` | Should | **PASS** | `EP-23 List Preparation Guides for Candidate` | `[{"title":"Docker Essentials for Junior Backend Roles","category":"DevOps & Cloud","skills":[{"name":"Docker"}]}]` |
+| **EP-23** | GET | `/api/v1/candidate/guides` | Should | **PASS** | `EP-23 List Preparation Guides for Candidate` | `[{"title":"Docker Essentials for Junior Backend Roles","category":{"id":"...","name":"DevOps & Cloud"},"skills":[{"name":"Docker"}]}]` |
+| **EP-24** | GET | `/api/v1/categories` | Must | **PASS** | `EP-24 List Categories` | `[{"id":"...","name":"Backend"},{"id":"...","name":"Database"},{"id":"...","name":"DevOps & Cloud"}]` |
 
 ## 3. Negative Cases
 
@@ -64,6 +65,7 @@
 | **EP-07** | Missing required `fullName` field on profile update | 400 | 400 | **PASS** |
 | **EP-08** | Empty `skillIds` array submitted | 400 | 400 | **PASS** |
 | **EP-09** | Missing required project `title` | 400 | 400 | **PASS** |
+| **EP-10** | Invalid `categoryId` UUID format | 400 | 400 | **PASS** |
 | **EP-11** | Non-existent job listing ID lookup | 404 | 404 | **PASS** |
 | **EP-12** | Role restriction (Employer attempting candidate skill fit check) | 403 | 403 | **PASS** |
 | **EP-14** | Duplicate bookmark save on same job | 409 | 409 | **PASS** |
@@ -71,6 +73,8 @@
 | **EP-16** | Duplicate job application submission to same job listing | 409 | 409 | **PASS** |
 | **EP-18** | Missing required `name` on company creation | 400 | 400 | **PASS** |
 | **EP-20** | Empty `requiredSkillIds` array on job publishing | 400 | 400 | **PASS** |
+| **EP-20** | Non-existent `categoryId` on job publishing | 400 | 400 | **PASS** |
 | **EP-21** | Role restriction (Candidate attempting to view recruiter applicants list) | 403 | 403 | **PASS** |
 | **EP-22** | Invalid application status enum value | 400 | 400 | **PASS** |
+| **EP-23** | Invalid `categoryId` UUID format on guides filter | 400 | 400 | **PASS** |
 | **EP-23** | Role restriction (Employer attempting to view candidate preparation guides) | 403 | 403 | **PASS** |

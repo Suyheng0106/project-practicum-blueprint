@@ -6,6 +6,8 @@ import { Role } from '@prisma/client';
 
 export const candidateRouter = Router();
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 candidateRouter.use(authenticateToken);
 candidateRouter.use(requireRole(Role.CANDIDATE));
 
@@ -17,7 +19,16 @@ candidateRouter.get('/profile', async (req, res, next) => {
       include: {
         skills: {
           include: {
-            skill: true,
+            skill: {
+              include: {
+                category: {
+                  select: {
+                    id: true,
+                    name: true,
+                  },
+                },
+              },
+            },
           },
         },
         projects: {
@@ -47,7 +58,10 @@ candidateRouter.get('/profile', async (req, res, next) => {
       skills: profile.skills.map((cs) => ({
         id: cs.skill.id,
         name: cs.skill.name,
-        category: cs.skill.category,
+        category: {
+          id: cs.skill.category.id,
+          name: cs.skill.category.name,
+        },
       })),
       projects: profile.projects.map((p) => ({
         id: p.id,
@@ -315,11 +329,19 @@ candidateRouter.get('/guides', async (req, res, next) => {
       throw new AppError(404, 'NOT_FOUND', 'Candidate profile does not exist.');
     }
 
-    const { skillId, skillIds, category } = req.query;
+    const { skillId, skillIds, categoryId, category } = req.query;
 
     const whereClause: any = {};
-    if (category && typeof category === 'string') {
-      whereClause.category = category;
+    if (categoryId && typeof categoryId === 'string' && categoryId.trim()) {
+      const trimmedCategoryId = categoryId.trim();
+      if (!UUID_REGEX.test(trimmedCategoryId)) {
+        throw new AppError(400, 'VALIDATION_ERROR', 'categoryId must be a valid UUID.');
+      }
+      whereClause.categoryId = trimmedCategoryId;
+    } else if (category && typeof category === 'string' && category.trim()) {
+      whereClause.category = {
+        name: { equals: category.trim(), mode: 'insensitive' },
+      };
     }
 
     const filterSkillIds: string[] = [];
@@ -345,6 +367,12 @@ candidateRouter.get('/guides', async (req, res, next) => {
     const guides = await prisma.preparationGuide.findMany({
       where: whereClause,
       include: {
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
         skills: {
           include: {
             skill: true,
@@ -358,7 +386,10 @@ candidateRouter.get('/guides', async (req, res, next) => {
       guides.map((g) => ({
         id: g.id,
         title: g.title,
-        category: g.category,
+        category: {
+          id: g.category.id,
+          name: g.category.name,
+        },
         summary: g.summary,
         content: g.content,
         skills: g.skills.map((s) => ({

@@ -2,7 +2,7 @@
 
 **Objective:** Specify every endpoint before you implement it, and write a test request for each one in your API testing tool. The tests fail now and turn green during Phase 5.
 
-**Status:** Submitted / Revised · **Last updated:** 2026-11-20
+**Status:** Submitted / Revised · **Last updated:** 2026-12-03
 
 ## Done When
 
@@ -65,7 +65,8 @@
 | **EP-20** | POST | `/api/v1/employer/jobs` | Publish new entry-level job with required skills | Yes (Employer) | UJ-06, F-09 |
 | **EP-21** | GET | `/api/v1/employer/jobs/:id/applications` | Review candidate applicants and match percentages | Yes (Employer) | UJ-08, F-09, F-06 |
 | **EP-22** | PATCH | `/api/v1/employer/applications/:id/status` | Update applicant status (UNDER_REVIEW / ACCEPTED) | Yes (Employer) | UJ-08, F-09 |
-| **EP-23** | GET | `/api/v1/candidate/guides` | View IT portfolio and interview guides tailored to candidate | Yes (Candidate) | UJ-05, F-04 |
+| **EP-23** | GET | `/api/v1/candidate/guides` | View IT portfolio and interview guides tailored to candidate (filterable by `categoryId` and `skillIds`) | Yes (Candidate) | UJ-05, F-04 |
+| **EP-24** | GET | `/api/v1/categories` | List standardized categories lookup table (shared by skills, jobs, and preparation guides) | No | UJ-02, UJ-05, UJ-06, F-02, F-04 |
 
 ---
 
@@ -165,17 +166,17 @@ Success response, `200 OK`:
   {
     "id": "s001-uuid",
     "name": "Flutter",
-    "category": "Mobile"
+    "category": { "id": "cat001-uuid", "name": "Mobile Development" }
   },
   {
     "id": "s002-uuid",
     "name": "TypeScript",
-    "category": "Frontend"
+    "category": { "id": "cat002-uuid", "name": "Frontend" }
   },
   {
     "id": "s003-uuid",
     "name": "Node.js",
-    "category": "Backend"
+    "category": { "id": "cat003-uuid", "name": "Backend" }
   }
 ]
 ```
@@ -204,8 +205,8 @@ Success response, `200 OK`:
   "yearOfStudy": 3,
   "portfolioUrl": "https://github.com/sokhapech",
   "skills": [
-    { "id": "s001-uuid", "name": "Flutter", "category": "Mobile" },
-    { "id": "s003-uuid", "name": "Git", "category": "General" }
+    { "id": "s001-uuid", "name": "Flutter", "category": { "id": "cat001-uuid", "name": "Mobile Development" } },
+    { "id": "s003-uuid", "name": "Git", "category": { "id": "cat007-uuid", "name": "Software Engineering" } }
   ],
   "projects": [
     {
@@ -355,7 +356,7 @@ Success response, `201 Created`:
 
 Request body: `none`
 
-Query parameters: `?category=Mobile%20Development&employmentType=INTERNSHIP&search=Flutter`
+Query parameters: `?categoryId=cat001-uuid&employmentType=INTERNSHIP&search=Flutter` (optional: filter by `categoryId` UUID, `category` name fallback, `employmentType`, or `search`)
 
 Success response, `200 OK`:
 ```json
@@ -365,7 +366,10 @@ Success response, `200 OK`:
     {
       "id": "j001-uuid",
       "title": "Junior Flutter Developer Intern",
-      "category": "Mobile Development",
+      "category": {
+        "id": "cat001-uuid",
+        "name": "Mobile Development"
+      },
       "employmentType": "INTERNSHIP",
       "location": "Phnom Penh",
       "isRemote": false,
@@ -404,7 +408,10 @@ Success response, `200 OK`:
   "id": "j001-uuid",
   "title": "Junior Flutter Developer Intern",
   "description": "Great internship opportunity for IT candidates to build mobile apps...",
-  "category": "Mobile Development",
+  "category": {
+    "id": "cat001-uuid",
+    "name": "Mobile Development"
+  },
   "employmentType": "INTERNSHIP",
   "location": "Phnom Penh",
   "isRemote": false,
@@ -457,7 +464,10 @@ Success response, `200 OK`:
     {
       "id": "g001-uuid",
       "title": "Docker Essentials for Junior Backend Roles",
-      "category": "DevOps & Cloud",
+      "category": {
+        "id": "cat005-uuid",
+        "name": "DevOps & Cloud"
+      },
       "summary": "Step-by-step introduction to Docker containers, images, and docker-compose for junior developers.",
       "skills": [
         { "id": "s004-uuid", "name": "Docker" }
@@ -673,7 +683,7 @@ Request body:
 {
   "title": "Junior Flutter Developer Intern",
   "description": "Great internship opportunity for candidates to learn Flutter in a team...",
-  "category": "Mobile Development",
+  "categoryId": "cat001-uuid",
   "employmentType": "INTERNSHIP",
   "location": "Phnom Penh",
   "isRemote": false,
@@ -693,6 +703,10 @@ Success response, `201 Created`:
   "title": "Junior Flutter Developer Intern",
   "status": "OPEN",
   "companyId": "c001-uuid",
+  "category": {
+    "id": "cat001-uuid",
+    "name": "Mobile Development"
+  },
   "requiredSkills": [
     { "id": "s001-uuid", "name": "Flutter" },
     { "id": "s003-uuid", "name": "Git" },
@@ -704,7 +718,7 @@ Success response, `201 Created`:
 
 | Error | When it happens |
 |---|---|
-| `400 VALIDATION_ERROR` | Title missing, description too short, or `requiredSkillIds` is empty (UJ-06 edge case: must select at least 1 required skill). |
+| `400 VALIDATION_ERROR` | Title missing, description too short, `categoryId` missing/invalid, or `requiredSkillIds` is empty (UJ-06 edge case: must select at least 1 required skill). |
 | `401 UNAUTHORIZED` | Missing or invalid employer JWT. |
 | `403 FORBIDDEN` | User role is not `EMPLOYER`. |
 | `404 NOT_FOUND` | Recruiter company profile has not been created yet. |
@@ -777,7 +791,7 @@ Success response, `200 OK`:
 Headers:
 * `Authorization: Bearer <candidate_jwt>`
 
-Query parameters: `?skillId=s004-uuid&skillIds=s004-uuid,s005-uuid&category=Portfolio%20Guides` (optional: filter guides by a single `skillId`, comma-separated `skillIds` for multiple job Skill Gaps, or `category`)
+Query parameters: `?categoryId=cat008-uuid&skillId=s004-uuid&skillIds=s004-uuid,s005-uuid` (optional: filter guides by `categoryId` UUID, `category` name fallback, a single `skillId`, or comma-separated `skillIds` for multiple job Skill Gaps)
 
 Request body: `none`
 
@@ -787,7 +801,10 @@ Success response, `200 OK`:
   {
     "id": "g001-uuid",
     "title": "How to Structure an IT Internship Portfolio",
-    "category": "Portfolio Guides",
+    "category": {
+      "id": "cat008-uuid",
+      "name": "Portfolio Guides"
+    },
     "summary": "Step-by-step tips for candidates showcasing coding projects to employers.",
     "content": "## Building Your First Portfolio\nWhen applying for your first software job...",
     "skills": [
@@ -802,9 +819,65 @@ Success response, `200 OK`:
 
 | Error | When it happens |
 |---|---|
+| `400 VALIDATION_ERROR` | `categoryId` is not a valid UUID. |
 | `401 UNAUTHORIZED` | Missing or invalid candidate JWT. |
 | `403 FORBIDDEN` | User role is not `CANDIDATE`. |
 | `404 NOT_FOUND` | Candidate profile does not exist. |
+
+---
+
+### EP-24 — GET `/api/v1/categories`
+
+Request body: `none`
+
+Success response, `200 OK`:
+```json
+[
+  {
+    "id": "cat003-uuid",
+    "name": "Backend"
+  },
+  {
+    "id": "cat004-uuid",
+    "name": "Database"
+  },
+  {
+    "id": "cat005-uuid",
+    "name": "DevOps & Cloud"
+  },
+  {
+    "id": "cat002-uuid",
+    "name": "Frontend"
+  },
+  {
+    "id": "cat009-uuid",
+    "name": "Interview Tips"
+  },
+  {
+    "id": "cat001-uuid",
+    "name": "Mobile Development"
+  },
+  {
+    "id": "cat008-uuid",
+    "name": "Portfolio Guides"
+  },
+  {
+    "id": "cat006-uuid",
+    "name": "QA & Testing"
+  },
+  {
+    "id": "cat007-uuid",
+    "name": "Software Engineering"
+  }
+]
+```
+
+| Error | When it happens |
+|---|---|
+| `400 VALIDATION_ERROR` | n/a |
+| `401 UNAUTHORIZED` | n/a (publicly accessible). |
+| `403 FORBIDDEN` | n/a |
+| `404 NOT_FOUND` | n/a |
 
 ---
 
@@ -841,4 +914,5 @@ Each request tests response status codes and body structures using collection va
 | **EP-20** | `EP-20 Publish Entry-Level Job Listing` | Status 201; `id` exists; `requiredSkills` is an Array |
 | **EP-21** | `EP-21 Review Job Applicants` | Status 200; response is an Array; items have `matchScore` and `candidateProfile` |
 | **EP-22** | `EP-22 Update Applicant Status` | Status 200; `status` equals `"UNDER_REVIEW"` |
-| **EP-23** | `EP-23 List Preparation Guides for Candidate` | Status 200; response is an Array; items have `title` and `content` |
+| **EP-23** | `EP-23 List Preparation Guides for Candidate` | Status 200; response is an Array; items have `title`, `category` (`id`, `name`), and `content`; supports `?categoryId=` and `?skillIds=` |
+| **EP-24** | `EP-24 List Categories` | Status 200; response is an Array; items have `id` and `name` |

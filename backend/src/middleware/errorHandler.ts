@@ -20,6 +20,17 @@ export function errorHandler(
   res: Response,
   next: NextFunction
 ) {
+  // Handle Prisma invalid UUID syntax errors cleanly as 400 VALIDATION_ERROR
+  if (err?.code === 'P2023') {
+    return res.status(400).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid UUID format provided.',
+        details: [],
+      },
+    });
+  }
+
   const statusCode = err.statusCode || (err.status ? err.status : 500);
   const code = err.code || (statusCode === 400 ? 'VALIDATION_ERROR' : statusCode === 401 ? 'UNAUTHORIZED' : statusCode === 403 ? 'FORBIDDEN' : statusCode === 404 ? 'NOT_FOUND' : statusCode === 409 ? 'CONFLICT' : 'SERVER_ERROR');
   const message = err.message || 'An unexpected error occurred.';

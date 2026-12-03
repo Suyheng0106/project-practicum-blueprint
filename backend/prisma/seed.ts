@@ -20,17 +20,44 @@ async function main() {
   await prisma.candidateProject.deleteMany();
   await prisma.candidateProfile.deleteMany();
   await prisma.skill.deleteMany();
+  await prisma.category.deleteMany();
   await prisma.user.deleteMany();
 
   const passwordHash = await bcrypt.hash('Password123!', 10);
 
-  // 1. Seed Skills Catalog
+  // 1. Seed Standardized Categories Lookup Table
+  console.log('Seeding standardized categories...');
+  const categoryNames = [
+    'Mobile Development',
+    'Frontend',
+    'Backend',
+    'Database',
+    'DevOps & Cloud',
+    'QA & Testing',
+    'Software Engineering',
+    'Portfolio Guides',
+    'Interview Tips',
+  ];
+
+  const categoryMap = new Map<string, string>();
+  for (const name of categoryNames) {
+    const created = await prisma.category.create({ data: { name } });
+    categoryMap.set(name, created.id);
+  }
+
+  const getCategoryId = (name: string): string => {
+    const id = categoryMap.get(name);
+    if (!id) throw new Error(`Missing seeded category: ${name}`);
+    return id;
+  };
+
+  // 2. Seed Skills Catalog
   console.log('Seeding technical skills taxonomy...');
   const skillData = [
-    { name: 'Flutter', category: 'Mobile' },
-    { name: 'React Native', category: 'Mobile' },
-    { name: 'Swift', category: 'Mobile' },
-    { name: 'Kotlin', category: 'Mobile' },
+    { name: 'Flutter', category: 'Mobile Development' },
+    { name: 'React Native', category: 'Mobile Development' },
+    { name: 'Swift', category: 'Mobile Development' },
+    { name: 'Kotlin', category: 'Mobile Development' },
     { name: 'TypeScript', category: 'Frontend' },
     { name: 'React', category: 'Frontend' },
     { name: 'Next.js', category: 'Frontend' },
@@ -41,15 +68,20 @@ async function main() {
     { name: 'FastAPI', category: 'Backend' },
     { name: 'PostgreSQL', category: 'Database' },
     { name: 'MongoDB', category: 'Database' },
-    { name: 'Git', category: 'General' },
-    { name: 'Docker', category: 'DevOps' },
-    { name: 'Linux', category: 'DevOps' },
-    { name: 'Jest', category: 'QA' },
+    { name: 'Git', category: 'Software Engineering' },
+    { name: 'Docker', category: 'DevOps & Cloud' },
+    { name: 'Linux', category: 'DevOps & Cloud' },
+    { name: 'Jest', category: 'QA & Testing' },
   ];
 
   const skillMap = new Map<string, string>();
   for (const s of skillData) {
-    const created = await prisma.skill.create({ data: s });
+    const created = await prisma.skill.create({
+      data: {
+        name: s.name,
+        categoryId: getCategoryId(s.category),
+      },
+    });
     skillMap.set(s.name, created.id);
   }
 
@@ -159,7 +191,7 @@ async function main() {
       companyId: company.id,
       title: 'Junior Flutter Developer Intern',
       description: 'Great internship opportunity for IT candidates to build mobile apps in Flutter. You will collaborate with senior engineers to deliver user interfaces and consume REST APIs.',
-      category: 'Mobile Development',
+      categoryId: getCategoryId('Mobile Development'),
       employmentType: EmploymentType.INTERNSHIP,
       location: 'Phnom Penh',
       isRemote: false,
@@ -186,7 +218,7 @@ async function main() {
       companyId: company.id,
       title: 'Junior Backend Developer',
       description: 'Seeking an enthusiastic entry-level backend engineer with TypeScript and Node.js knowledge. You will build and optimize database queries and RESTful services.',
-      category: 'Backend',
+      categoryId: getCategoryId('Backend'),
       employmentType: EmploymentType.ENTRY_LEVEL,
       location: 'Phnom Penh',
       isRemote: true,
@@ -213,7 +245,7 @@ async function main() {
       companyId: company.id,
       title: 'Frontend Developer Intern',
       description: 'Join our web team to create responsive interfaces using modern React and TypeScript. Perfect for IT students looking to apply their frontend skills.',
-      category: 'Frontend',
+      categoryId: getCategoryId('Frontend'),
       employmentType: EmploymentType.INTERNSHIP,
       location: 'Phnom Penh',
       isRemote: false,
@@ -341,7 +373,7 @@ async function main() {
     const guide = await prisma.preparationGuide.create({
       data: {
         title: g.title,
-        category: g.category,
+        categoryId: getCategoryId(g.category),
         summary: g.summary,
         content: g.content,
       },

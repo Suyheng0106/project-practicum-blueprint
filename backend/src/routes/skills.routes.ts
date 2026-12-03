@@ -11,7 +11,12 @@ skillsRouter.get('/', async (req, res, next) => {
       select: {
         id: true,
         name: true,
-        category: true,
+        category: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
       },
     });
 
