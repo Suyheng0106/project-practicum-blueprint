@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/config/env.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/match_ring.dart';
+import 'core/widgets/skill_chip.dart';
 import 'core/widgets/status_pill.dart';
 
 Future<void> main() async {
@@ -29,9 +31,8 @@ class DevPathApp extends StatelessWidget {
   }
 }
 
-/// Temporary sandbox screen for Step B1 so you can verify `.env`, theme
-/// tokens, and your `StatusPill` exercise on the iOS Simulator right away.
-/// We will replace this with GoRouter + SCR-01 in Step B3.
+/// Temporary sandbox screen showing Phase 4 tokens & shared components.
+/// Replaced by GoRouter + SCR-01 in Step B3.
 class _DesignSandboxScreen extends StatelessWidget {
   const _DesignSandboxScreen();
 
@@ -41,7 +42,7 @@ class _DesignSandboxScreen extends StatelessWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,8 +56,8 @@ class _DesignSandboxScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 24),
-              Text('Status Pills (Exercise B1)', style: textTheme.titleMedium),
-              const SizedBox(height: 12),
+              Text('Status Pills', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
               const Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -65,6 +66,31 @@ class _DesignSandboxScreen extends StatelessWidget {
                   StatusPill(status: 'UNDER_REVIEW'),
                   StatusPill(status: 'ACCEPTED'),
                   StatusPill(status: 'REJECTED'),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text('Skill Chips', style: textTheme.titleMedium),
+              const SizedBox(height: 10),
+              const Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  SkillChip(label: 'Flutter', variant: SkillChipVariant.matched),
+                  SkillChip(label: 'Docker', variant: SkillChipVariant.missing),
+                  SkillChip(label: 'TypeScript', variant: SkillChipVariant.selected),
+                  SkillChip(label: 'Git', variant: SkillChipVariant.neutral),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text('Signature Match Rings', style: textTheme.titleMedium),
+              const SizedBox(height: 12),
+              const Row(
+                children: [
+                  MatchRing(percentage: 33, size: 36),
+                  SizedBox(width: 16),
+                  MatchRing(percentage: 67, size: 48),
+                  SizedBox(width: 16),
+                  MatchRing(percentage: 85, size: 96),
                 ],
               ),
               const SizedBox(height: 28),
