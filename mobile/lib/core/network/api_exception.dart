@@ -21,52 +21,32 @@ class ApiException implements Exception {
   final List<dynamic> details;
   final bool isNetworkError;
 
-  /// ==========================================================================
-  /// YOUR CODING EXERCISE (Step B2 — Pure Dart Logic, No UI!)
-  /// ==========================================================================
-  /// Implement `fromDioException(DioException e)` to handle 3 cases:
-  ///
-  /// Case 1 — Network / Timeout errors:
-  ///   If `e.type` is one of:
-  ///     - `DioExceptionType.connectionTimeout`
-  ///     - `DioExceptionType.sendTimeout`
-  ///     - `DioExceptionType.receiveTimeout`
-  ///     - `DioExceptionType.connectionError`
-  ///   Return an `ApiException` with:
-  ///     - `code: 'NETWORK_ERROR'`
-  ///     - `message: 'Cannot reach DevPath server. Check your connection and try again.'`
-  ///     - `isNetworkError: true`
-  ///
-  /// Case 2 — Backend JSON Error Envelope (`{"error": {"code", "message", "details"}}`):
-  ///   Read `final data = e.response?.data;`
-  ///   If `data is Map<String, dynamic>` and `data['error'] is Map<String, dynamic>`:
-  ///     Extract `errorMap = data['error'] as Map<String, dynamic>` and return:
-  ///     - `statusCode: e.response?.statusCode`
-  ///     - `code: (errorMap['code'] as String?) ?? 'UNKNOWN_ERROR'`
-  ///     - `message: (errorMap['message'] as String?) ?? 'Something went wrong.'`
-  ///     - `details: (errorMap['details'] as List<dynamic>?) ?? const []`
-  ///
-  /// Case 3 — Fallback (e.g., 500 HTML/plain-text error or unexpected shape):
-  ///   Return an `ApiException` with:
-  ///     - `statusCode: e.response?.statusCode`
-  ///     - `code: 'SERVER_ERROR'`
-  ///     - `message: 'An unexpected server error occurred. Please try again.'`
-  /// ==========================================================================
+  /// Converts any [DioException] (timeout, offline, or backend error envelope)
+  /// into a single predictable [ApiException].
   factory ApiException.fromDioException(DioException e) {
-    // TODO(exercise-B2): Implement Cases 1, 2, and 3 above.
-    if (e.type == DioExceptionType.connectionError ||
+    if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
         e.type == DioExceptionType.connectionError) {
       return const ApiException(
         code: 'NETWORK_ERROR',
         message:
-            "Cannot reach DevPath server. Check your connection and try again.",
+            'Cannot reach DevPath server. Check your connection and try again.',
         isNetworkError: true,
       );
     }
 
-    // Run `cd mobile && flutter test test/api_exception_test.dart` to verify!
+    final data = e.response?.data;
+    if (data is Map<String, dynamic> && data['error'] is Map<String, dynamic>) {
+      final errorMap = data['error'] as Map<String, dynamic>;
+      return ApiException(
+        statusCode: e.response?.statusCode,
+        code: (errorMap['code'] as String?) ?? 'UNKNOWN_ERROR',
+        message: (errorMap['message'] as String?) ?? 'Something went wrong.',
+        details: (errorMap['details'] as List<dynamic>?) ?? const [],
+      );
+    }
+
     return ApiException(
       statusCode: e.response?.statusCode,
       code: 'SERVER_ERROR',
