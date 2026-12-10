@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_endpoints.dart';
 import '../models/auth_user.dart';
 
 /// Repository responsible for calling DevPath's Auth endpoints:
@@ -22,7 +23,7 @@ class AuthRepository {
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/auth/register',
+        ApiEndpoints.register,
         data: {
           'email': email.trim(),
           'password': password,
@@ -42,7 +43,7 @@ class AuthRepository {
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(
-        '/auth/login',
+        ApiEndpoints.login,
         data: {'email': email.trim(), 'password': password},
       );
       return AuthResponse.fromJson(response.data!);
@@ -55,7 +56,7 @@ class AuthRepository {
   /// (Our Dio interceptor automatically attaches `Authorization: Bearer <token>`.)
   Future<AuthUser> getCurrentUser() async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>('/auth/me');
+      final response = await _dio.get<Map<String, dynamic>>(ApiEndpoints.me);
       return AuthUser.fromJson(response.data!);
     } on DioException catch (e) {
       throw toApiException(e);

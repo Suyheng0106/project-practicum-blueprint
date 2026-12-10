@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/auth/presentation/login_screen.dart';
+import '../../features/auth/presentation/register_screen.dart';
+import '../../features/auth/presentation/splash_screen.dart';
 import '../../features/auth/providers/auth_provider.dart';
 import '../theme/app_colors.dart';
 
@@ -58,15 +60,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: '/splash',
-        builder: (context, state) => const _SplashScreen(),
+        builder: (context, state) => const SplashScreen(),
       ),
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
-        builder: (context, state) => const _RegisterPlaceholderScreen(),
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: '/home',
@@ -75,35 +74,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
   );
 });
-
-class _SplashScreen extends StatelessWidget {
-  const _SplashScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.canvas,
-      body: Center(
-        child: CircularProgressIndicator(color: AppColors.accentSky),
-      ),
-    );
-  }
-}
-
-/// Temporary placeholder until we build SCR-02 in the next micro-step.
-class _RegisterPlaceholderScreen extends StatelessWidget {
-  const _RegisterPlaceholderScreen();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Create account (SCR-02 next)')),
-      body: const Center(
-        child: Text('SCR-02 Registration & Skills Picker coming next!'),
-      ),
-    );
-  }
-}
 
 /// Temporary authenticated landing screen proving EP-03 + Keychain + GoRouter
 /// work end-to-end. Replaced by the 4-tab floating Bottom Nav in Step B4.

@@ -27,7 +27,16 @@ class AuthController extends AsyncNotifier<AuthUser?> {
     });
     ref.onDispose(() => _unauthorizedSub?.cancel());
 
-    // Restore session on app launch if a JWT exists in Keychain / Keystore.
+    // Run Keychain/session check in parallel with a 3.5s minimum display
+    // window so the signature match-ring splash completes smoothly.
+    final results = await Future.wait<dynamic>([
+      _restoreSession(),
+      Future<void>.delayed(const Duration(milliseconds: 3500)),
+    ]);
+    return results.first as AuthUser?;
+  }
+
+  Future<AuthUser?> _restoreSession() async {
     final tokenStorage = ref.read(tokenStorageProvider);
     final token = await tokenStorage.readToken();
     if (token == null || token.isEmpty) {

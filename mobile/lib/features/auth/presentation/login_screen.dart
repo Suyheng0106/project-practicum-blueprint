@@ -5,6 +5,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/devpath_logo.dart';
 import '../providers/login_form_controller.dart';
 
 /// SCR-01 — Candidate Login & Welcome.
@@ -42,13 +43,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         );
   }
 
-  String? _resolveErrorMessage(AsyncValue<void> formState) {
-    if (!formState.hasError) return null;
-    final err = formState.error;
-    if (err is ApiException) return err.message;
-    return 'Something went wrong. Please try again.';
-  }
-
   void _showInfoBanner(String text) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -69,7 +63,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final textTheme = Theme.of(context).textTheme;
     final formState = ref.watch(loginFormControllerProvider);
     final isSubmitting = formState.isLoading;
-    final errorMessage = _resolveErrorMessage(formState);
+    final errorMessage = formState.hasError
+        ? apiErrorMessage(formState.error!)
+        : null;
 
     return Scaffold(
       backgroundColor: AppColors.canvas,
@@ -98,24 +94,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ],
                     ),
-                    child: Center(
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(
-                          color: AppColors.ink,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Center(
-                          child: Container(
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: AppColors.accentSky,
-                              borderRadius: BorderRadius.circular(5),
-                            ),
-                          ),
-                        ),
+                    child: const Center(
+                      child: DevPathLogo(
+                        size: 64,
+                        showShadow: true,
                       ),
                     ),
                   ),
@@ -326,7 +308,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                     ),
                     GestureDetector(
-                      onTap: () => context.push('/register'),
+                      onTap: () => context.go('/register'),
                       child: const Text(
                         'Sign up',
                         style: TextStyle(

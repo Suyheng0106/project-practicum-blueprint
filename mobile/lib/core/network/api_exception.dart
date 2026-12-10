@@ -57,3 +57,10 @@ class ApiException implements Exception {
   @override
   String toString() => 'ApiException($statusCode, $code): $message';
 }
+
+/// Shared helper that turns any caught error (usually [ApiException]) into a
+/// clean, user-friendly string for UI banners and error views.
+String apiErrorMessage(Object error) {
+  if (error is ApiException) return error.message;
+  return 'Something went wrong. Please try again.';
+}

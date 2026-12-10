@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../config/env.dart';
 import '../storage/token_storage.dart';
+import 'api_endpoints.dart';
 import 'api_exception.dart';
 
 /// Broadcasts an event whenever a protected API request receives HTTP 401.
@@ -53,7 +54,7 @@ final dioProvider = Provider<Dio>((ref) {
       onError: (error, handler) async {
         final statusCode = error.response?.statusCode;
         final requestPath = error.requestOptions.path;
-        final isLoginRoute = requestPath.contains('/auth/login');
+        final isLoginRoute = requestPath.contains(ApiEndpoints.login);
 
         // Phase 6.1 Rule #5: On 401 from any request except login, log out.
         if (statusCode == 401 && !isLoginRoute) {
